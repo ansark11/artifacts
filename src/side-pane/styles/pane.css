@@ -1,0 +1,647 @@
+/* All rules scoped under #pa-root to avoid leaking into ChatGPT's styles */
+
+#pa-root {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  width: var(--pa-width, 380px);
+  z-index: 2147483647;
+  pointer-events: none;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* ── Vertical tab button shown when pane is collapsed ── */
+
+#pa-root .pa-tab-button {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-lr;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 6px 0 0 6px;
+  padding: 14px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  pointer-events: all;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.2);
+  transition: background 0.15s;
+  line-height: 1;
+}
+
+#pa-root .pa-tab-button:hover {
+  background: #1d4ed8;
+}
+
+/* ── Main pane panel ── */
+
+#pa-root .pa-pane {
+  position: relative;
+  width: var(--pa-width, 380px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: #111827;
+  border-left: 1px solid #e5e7eb;
+  pointer-events: all;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+#pa-root .pa-drag-handle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: ew-resize;
+  z-index: 10;
+  transition: background 0.15s;
+}
+
+#pa-root .pa-drag-handle:hover {
+  background: rgba(37, 99, 235, 0.2);
+}
+
+#pa-root .pa-pane-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+  min-height: 48px;
+}
+
+#pa-root .pa-pane-title {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: inherit;
+}
+
+#pa-root .pa-pane-toggle {
+  background: none;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: #6b7280;
+  flex-shrink: 0;
+  line-height: 1;
+  transition: background 0.15s, color 0.15s;
+}
+
+#pa-root .pa-pane-toggle:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+#pa-root .pa-pane-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+/* ── Empty state ── */
+
+#pa-root .pa-empty-state {
+  font-size: 13px;
+  color: #9ca3af;
+  text-align: center;
+  margin-top: 32px;
+  line-height: 1.5;
+  padding: 0 8px;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-empty-state {
+  color: #6b7280;
+}
+
+/* ── Tab strip (horizontal row of thumbnail tabs) ── */
+
+#pa-root .pa-tab-strip {
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid #e5e7eb;
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: thin;
+}
+
+#pa-root .pa-tab {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--pa-tab-w, 68px);
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 4px;
+  border: 2px solid transparent;
+  transition: border-color 0.15s, background 0.15s;
+  background: #f3f4f6;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#pa-root .pa-tab-delete {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: #9ca3af;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  opacity: 0;
+  transition: opacity 0.1s, background 0.1s;
+  z-index: 1;
+}
+
+#pa-root .pa-tab:hover .pa-tab-delete {
+  opacity: 1;
+}
+
+#pa-root .pa-tab-delete:hover {
+  background: #ef4444;
+}
+
+#pa-root .pa-tab:hover {
+  background: #e5e7eb;
+}
+
+#pa-root .pa-tab--active {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+
+/* Scaled-down content preview inside each tab */
+#pa-root .pa-tab-thumb-wrapper {
+  width: var(--pa-thumb-w, 60px);
+  height: var(--pa-thumb-h, 50px);
+  overflow: hidden;
+  border-radius: 3px;
+  background: #fff;
+  position: relative;
+}
+
+#pa-root .pa-tab-thumb-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  transform: scale(var(--pa-thumb-scale, 0.214));
+  transform-origin: top left;
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #111827;
+  overflow: hidden;
+}
+
+#pa-root .pa-tab-name {
+  font-size: 10px;
+  color: #374151;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  line-height: 1.3;
+  user-select: none;
+}
+
+#pa-root .pa-tab-name-input {
+  font-size: 10px;
+  width: 100%;
+  border: 1px solid #2563eb;
+  border-radius: 3px;
+  padding: 1px 3px;
+  outline: none;
+  font-family: inherit;
+  background: #fff;
+  color: #111827;
+}
+
+/* ── Full artifact content view ── */
+
+#pa-root .pa-artifact-view {
+  font-size: 14px;
+  line-height: 1.6;
+  color: inherit;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+#pa-root .pa-artifact-view p { margin: 0 0 12px; }
+#pa-root .pa-artifact-view h1,
+#pa-root .pa-artifact-view h2,
+#pa-root .pa-artifact-view h3,
+#pa-root .pa-artifact-view h4 {
+  margin: 16px 0 8px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+#pa-root .pa-artifact-view h1 { font-size: 18px; }
+#pa-root .pa-artifact-view h2 { font-size: 16px; }
+#pa-root .pa-artifact-view h3 { font-size: 14px; }
+#pa-root .pa-artifact-view ul,
+#pa-root .pa-artifact-view ol { margin: 0 0 12px 20px; padding: 0; }
+#pa-root .pa-artifact-view li { margin-bottom: 4px; }
+#pa-root .pa-artifact-view pre {
+  position: relative;
+  background: #f3f4f6;
+  border-radius: 6px;
+  padding: 10px;
+  margin: 0 0 12px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#pa-root .pa-copy-code-btn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: rgba(0, 0, 0, 0.08);
+  border: none;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  color: #374151;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+  line-height: 1.5;
+}
+
+#pa-root .pa-artifact-view pre:hover .pa-copy-code-btn {
+  opacity: 1;
+}
+
+#pa-root .pa-copy-code-btn:hover {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* ── Selection popup ── */
+
+.pa-selection-popup {
+  position: fixed;
+  transform: translate(-50%, calc(-100% - 8px));
+  background: #1f2937;
+  border-radius: 6px;
+  padding: 4px;
+  display: flex;
+  gap: 2px;
+  z-index: 2147483647;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  pointer-events: all;
+}
+
+.pa-selection-popup button {
+  background: none;
+  border: none;
+  color: #f9fafb;
+  font-size: 12px;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+  white-space: nowrap;
+  line-height: 1.5;
+  transition: background 0.1s;
+}
+
+.pa-selection-popup button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+#pa-root .pa-artifact-view code {
+  font-family: ui-monospace, 'Cascadia Code', 'Source Code Pro', monospace;
+  font-size: 12px;
+}
+#pa-root .pa-artifact-view pre code {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  background: none;
+  padding: 0;
+}
+#pa-root .pa-artifact-view :not(pre) > code {
+  background: #f3f4f6;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+#pa-root .pa-artifact-view table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 12px;
+  font-size: 13px;
+}
+#pa-root .pa-artifact-view th,
+#pa-root .pa-artifact-view td {
+  padding: 6px 8px;
+  border: 1px solid #e5e7eb;
+  text-align: left;
+}
+#pa-root .pa-artifact-view th { background: #f3f4f6; font-weight: 600; }
+#pa-root .pa-artifact-view img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  margin: 4px 0;
+}
+#pa-root .pa-artifact-view a { color: #2563eb; text-decoration: underline; }
+#pa-root .pa-artifact-view blockquote {
+  border-left: 3px solid #d1d5db;
+  margin: 0 0 12px;
+  padding: 4px 12px;
+  color: #6b7280;
+}
+
+/* ── Dark mode additions for Phase 5 ── */
+
+#pa-root[data-pa-theme="dark"] .pa-tab-strip {
+  border-bottom-color: #3a3a3a;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab {
+  background: #2d2d2d;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab:hover {
+  background: #383838;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab-delete {
+  background: #6b7280;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab-delete:hover {
+  background: #ef4444;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab--active {
+  border-color: #3b82f6;
+  background: #1e3a5f;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab-thumb-wrapper {
+  background: #1a1a1a;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab-thumb-content {
+  color: #ececec;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab-name {
+  color: #d1d5db;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab-name-input {
+  background: #1a1a1a;
+  color: #ececec;
+  border-color: #3b82f6;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-artifact-view pre,
+#pa-root[data-pa-theme="dark"] .pa-artifact-view :not(pre) > code {
+  background: #2d2d2d;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-copy-code-btn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #d1d5db;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-copy-code-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+#pa-root[data-pa-theme="dark"] .pa-artifact-view th {
+  background: #2d2d2d;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-artifact-view th,
+#pa-root[data-pa-theme="dark"] .pa-artifact-view td {
+  border-color: #3a3a3a;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-artifact-view blockquote {
+  border-left-color: #4b5563;
+  color: #9ca3af;
+}
+
+/* ── Floating pin button (position tracked via JS, not injected per-message) ── */
+
+.pa-pin-button {
+  position: fixed;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 2147483646;
+  white-space: nowrap;
+  line-height: 1.5;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.pa-pin-button.pa-pin-button--visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.pa-pin-button:hover {
+  background: #1d4ed8;
+}
+
+/* ── Update dialog ── */
+
+#pa-root .pa-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#pa-root .pa-dialog-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0;
+}
+
+#pa-root .pa-dialog-preview {
+  font-size: 12px;
+  color: #6b7280;
+  background: #f3f4f6;
+  border-radius: 6px;
+  padding: 8px 10px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+#pa-root .pa-dialog-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#pa-root .pa-dialog-label {
+  font-size: 12px;
+  color: #6b7280;
+  margin: 0;
+}
+
+#pa-root .pa-dialog-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#pa-root .pa-dialog-radio-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+#pa-root .pa-dialog-radio-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#pa-root .pa-dialog-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+#pa-root .pa-dialog-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+#pa-root .pa-dialog-btn--primary {
+  background: #2563eb;
+  color: #fff;
+}
+
+#pa-root .pa-dialog-btn--primary:not(:disabled):hover {
+  background: #1d4ed8;
+}
+
+#pa-root .pa-dialog-btn--secondary {
+  background: #e5e7eb;
+  color: #111827;
+}
+
+#pa-root .pa-dialog-btn--secondary:not(:disabled):hover {
+  background: #d1d5db;
+}
+
+#pa-root .pa-dialog-btn--cancel {
+  background: none;
+  color: #6b7280;
+  font-size: 12px;
+  padding: 4px 0;
+}
+
+#pa-root .pa-dialog-btn--cancel:hover {
+  color: #111827;
+}
+
+/* dark mode */
+#pa-root[data-pa-theme="dark"] .pa-dialog-preview {
+  background: #2d2d2d;
+  color: #9ca3af;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-dialog-label {
+  color: #9ca3af;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-dialog-btn--secondary {
+  background: #3a3a3a;
+  color: #ececec;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-dialog-btn--secondary:not(:disabled):hover {
+  background: #4b4b4b;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-dialog-btn--cancel {
+  color: #9ca3af;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-dialog-btn--cancel:hover {
+  color: #ececec;
+}
+
+/* ── Dark mode — ChatGPT adds .dark to <html> ── */
+
+#pa-root[data-pa-theme="dark"] .pa-tab-button {
+  background: #1d4ed8;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-tab-button:hover {
+  background: #2563eb;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-drag-handle:hover {
+  background: rgba(59, 130, 246, 0.3);
+}
+
+#pa-root[data-pa-theme="dark"] .pa-pane {
+  background: #212121;
+  color: #ececec;
+  border-left-color: #3a3a3a;
+  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.4);
+}
+
+#pa-root[data-pa-theme="dark"] .pa-pane-header {
+  border-bottom-color: #3a3a3a;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-pane-toggle {
+  border-color: #3a3a3a;
+  color: #9ca3af;
+}
+
+#pa-root[data-pa-theme="dark"] .pa-pane-toggle:hover {
+  background: #2d2d2d;
+  color: #ececec;
+}
